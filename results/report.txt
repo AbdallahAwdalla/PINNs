@@ -1,0 +1,22 @@
+PINN vs Data-driven comparison  (under-damped spring-mass-damper)
+================================================================
+System:   x'' + 2*zeta*wn*x' + wn^2*x = 0   |  wn=3.1416 rad/s,  zeta=0.08
+Horizon:  t in [0, 8.0] s   |  observations: 12 (noise std=0.03)
+Collocation points (PINN only): 400
+Network:  MLP(40, 40, 40, 40) with tanh   |  optimizer: Adam (lr=0.005)
+
+Results (relative L2 error on a dense grid vs exact solution):
+  data-driven final error : 3.619e-01
+  PINN          final error : 5.345e-02
+
+Iterations to reach error < 8e-02 (sustained):
+  data-driven : never reached
+  PINN        : 6300
+
+Why does the data-driven model need many more iterations (and often never converges)?
+  * With only a handful of noisy samples the MSE loss has no gradient signal
+    *between* the data points, so the network is free to drift / overfit there.
+  * The PINN adds the ODE residual r = x'' + 2*zeta*wn*x' + wn^2*x enforced at
+    hundreds of collocation points. This physics term supplies gradient everywhere
+    on the domain, pulling the function toward the true manifold of solutions
+    immediately, so far fewer iterations are needed to match the exact curve.
